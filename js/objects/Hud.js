@@ -1,11 +1,12 @@
 import { COLOR, toNumber, addText } from '../theme.js';
 import { ATOMS } from '../data/atoms.js';
-import { LIVES } from '../config.js';
+import { LIVES, WIDTH } from '../config.js';
 
 // Target formula drawn as periodic table tiles that fill up as atoms are caught.
 export class Hud {
   constructor(scene) {
     this.scene = scene;
+    scene.add.rectangle(0, 0, WIDTH, 120, toNumber(COLOR.night), 0.65).setOrigin(0); // readable on pale skies
     this.score = addText(scene, 12, 18, '', 20).setOrigin(0, 0.5);
     this.round = addText(scene, 180, 18, '', 16, COLOR.gray);
     this.hearts = Array.from({ length: LIVES }, (_, i) => scene.add.image(342 - i * 26, 18, 'life').setScale(2));

@@ -149,15 +149,17 @@ def gameplay(browser, url):
 
     # Ten games in a row with no errors and no piled-up listeners.
     tap(p, 180, 340)
-    counts = []
+    counts, cities = [], []
     for _ in range(10):
         wait_scene(p, 'Game')
+        cities.append(p.evaluate("window.__game.registry.get('background').key"))
         counts.append(p.evaluate(f"['hidden', 'blur'].map((e) => window.__game.events.listenerCount(e)).concat({GAME}.events.listenerCount('lifeLost'))"))
         p.evaluate(f"() => {{ const g = {GAME}; for (let i = 0; i < 3; i++) g.events.emit('lifeLost'); }}")
         wait_scene(p, 'GameOver')
         p.wait_for_timeout(100)
         tap(p, 180, 430)
     assert counts[0] == counts[-1], counts
+    assert all(a != b for a, b in zip(cities, cities[1:])), cities
     assert not errors, errors
     ctx.close()
 

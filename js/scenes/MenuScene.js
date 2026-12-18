@@ -1,11 +1,11 @@
-import { COLOR, addText, addButton } from '../theme.js';
+import { COLOR, addText, addButton, addBackground } from '../theme.js';
 import { load } from '../systems/Storage.js';
 
 export class MenuScene extends Phaser.Scene {
   constructor() { super('Menu'); }
 
   create() {
-    this.add.image(0, 0, 'background').setOrigin(0);
+    addBackground(this, 0.2);
     addText(this, 180, 130, 'Atrapa la\nfórmula', 52, COLOR.amber);
     ['H', 'H', 'O'].forEach((s, i) => this.add.image(130 + i * 50, 245, `atom-${s}`).setScale(2));
     const { record, sawHowTo } = load();

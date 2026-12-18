@@ -1,5 +1,5 @@
 import * as C from '../config.js';
-import { COLOR, toNumber, addText } from '../theme.js';
+import { COLOR, toNumber, addText, addBackground, pickBackground } from '../theme.js';
 import { ATOMS } from '../data/atoms.js';
 import { Atom } from '../objects/Atom.js';
 import { Player } from '../objects/Player.js';
@@ -13,7 +13,8 @@ export class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
 
   create() {
-    this.add.image(0, 0, 'background').setOrigin(0);
+    pickBackground(this);
+    addBackground(this);
     this.round = C.DEBUG ? C.START_ROUND : 1;
     this.lives = C.LIVES;
     this.score = 0;

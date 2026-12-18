@@ -1,11 +1,11 @@
-import { COLOR, addText, addButton } from '../theme.js';
+import { COLOR, addText, addButton, addBackground } from '../theme.js';
 import { save } from '../systems/Storage.js';
 
 export class HowToScene extends Phaser.Scene {
   constructor() { super('HowTo'); }
 
   create({ play }) {
-    this.add.image(0, 0, 'background').setOrigin(0);
+    addBackground(this, 0.2);
     addText(this, 180, 50, '¿Cómo jugar?', 34, COLOR.amber);
     this.add.image(120, 125, 'atom-H').setScale(2);
     this.add.image(235, 160, 'atom-O').setScale(2);

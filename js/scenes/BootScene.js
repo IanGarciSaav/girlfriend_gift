@@ -1,7 +1,7 @@
-import { WIDTH, HEIGHT } from '../config.js';
 import { ATOMS } from '../data/atoms.js';
 import { FORMULAS } from '../data/formulas.js';
-import { COLOR } from '../theme.js';
+import { BACKGROUNDS } from '../data/backgrounds.js';
+import { COLOR, pickBackground } from '../theme.js';
 
 export function validate(formulas, atoms) {
   return formulas.filter((f) => {
@@ -16,7 +16,12 @@ export function validate(formulas, atoms) {
 export class BootScene extends Phaser.Scene {
   constructor() { super('Boot'); }
 
+  preload() {
+    BACKGROUNDS.forEach(({ key }) => this.load.image(key, `assets/sprites/backgrounds/${key}.png`));
+  }
+
   async create() {
+    pickBackground(this);
     this.registry.set('formulas', validate(FORMULAS, ATOMS));
     this.createTextures();
     await document.fonts.load('20px Pixelify').catch(() => {});
@@ -49,6 +54,8 @@ export class BootScene extends Phaser.Scene {
         c.beginPath();
         c.arc(10, 10, 9.5, 0, Math.PI * 2);
         c.fill();
+        c.strokeStyle = COLOR.white; // keeps dark atoms visible on any city
+        c.stroke();
         c.fillStyle = ink;
         c.font = 'bold 11px monospace';
         c.textAlign = 'center';
@@ -60,25 +67,6 @@ export class BootScene extends Phaser.Scene {
     this.canvas('life', 11, 10, (c) => {
       [[1, 0, 3], [7, 0, 3], [0, 1, 5], [6, 1, 5], [0, 2, 11], [0, 3, 11], [1, 4, 9],
         [2, 5, 7], [3, 6, 5], [4, 7, 3], [5, 8, 1]].forEach(([x, y, w]) => box(c, COLOR.red, x, y, w, 1));
-    });
-
-    // Chemical plant at dusk.
-    this.canvas('background', WIDTH, HEIGHT, (c) => {
-      [COLOR.night, '#222444', COLOR.navy, '#3f3069', COLOR.plum]
-        .forEach((color, i) => box(c, color, 0, i * 128, WIDTH, 128));
-      const s = '#14152a';
-      [[10, 470, 46, 130], [64, 430, 18, 170], [96, 500, 90, 100], [200, 450, 30, 150],
-        [240, 510, 60, 90], [312, 410, 16, 190]].forEach((r) => box(c, s, ...r));
-      box(c, s, 40, 520, 290, 8);           // pipes
-      box(c, s, 180, 480, 80, 6);
-      c.fillStyle = s;
-      c.beginPath();
-      c.arc(141, 500, 45, Math.PI, 0);      // tank
-      c.fill();
-      [[22, 490], [38, 514], [110, 540], [160, 540], [210, 470], [260, 530], [316, 430]]
-        .forEach(([x, y]) => box(c, COLOR.amber, x, y, 5, 7));
-      box(c, COLOR.slate, 0, 600, WIDTH, 40);
-      box(c, COLOR.gray, 0, 600, WIDTH, 3);
     });
   }
 }

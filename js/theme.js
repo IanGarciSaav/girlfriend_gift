@@ -1,3 +1,6 @@
+import { WIDTH, HEIGHT } from './config.js';
+import { BACKGROUNDS } from './data/backgrounds.js';
+
 // Sweetie 16 palette (Lospec) and text styles shared by every screen.
 export const COLOR = {
   night: '#1a1c2c', plum: '#5d275d', red: '#b13e53', amber: '#ffcd75',
@@ -21,4 +24,20 @@ export function addButton(scene, y, label, onPress, primary = true) {
     .on('pointerup', onPress);
   addText(scene, 180, y, label, 24, primary ? COLOR.night : COLOR.white);
   return box;
+}
+
+// Picks a city different from the current one; every scene draws whatever is picked.
+export function pickBackground(scene) {
+  const current = scene.registry.get('background');
+  scene.registry.set('background', Phaser.Utils.Array.GetRandom(BACKGROUNDS.filter((b) => b !== current)));
+}
+
+// dim: extra darkness for screens full of text.
+export function addBackground(scene, dim = 0) {
+  const { key, offsetX, veil } = scene.registry.get('background');
+  scene.add.image(-offsetX * 2, HEIGHT, key).setOrigin(0, 1).setScale(2);
+  scene.add.rectangle(0, 0, WIDTH, HEIGHT, toNumber(COLOR.night), veil + dim).setOrigin(0);
+  // Rooftop ledge, so she does not float.
+  scene.add.rectangle(0, 600, WIDTH, HEIGHT - 600, toNumber(COLOR.slate)).setOrigin(0);
+  scene.add.rectangle(0, 600, WIDTH, 3, toNumber(COLOR.gray)).setOrigin(0);
 }
