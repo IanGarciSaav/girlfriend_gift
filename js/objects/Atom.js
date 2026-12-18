@@ -1,17 +1,17 @@
-import { ALTO } from '../config.js';
+import { HEIGHT } from '../config.js';
 
 export class Atom extends Phaser.Physics.Arcade.Sprite {
-  constructor(escena, grupo, x, simbolo, velocidad) {
-    super(escena, x, 140, `atom-${simbolo}`);
-    this.simbolo = simbolo;
-    escena.add.existing(this);
-    grupo.add(this);
-    this.setScale(2).setVelocityY(velocidad);
+  constructor(scene, group, x, symbol, speed) {
+    super(scene, x, 140, `atom-${symbol}`);
+    this.symbol = symbol;
+    scene.add.existing(this);
+    group.add(this);
+    this.setScale(2).setVelocityY(speed);
     this.body.setCircle(this.width / 2);
   }
 
   preUpdate(t, dt) {
     super.preUpdate(t, dt);
-    if (this.y > ALTO + this.displayHeight) this.destroy(); // dejarlo caer no penaliza
+    if (this.y > HEIGHT + this.displayHeight) this.destroy(); // letting it fall has no penalty
   }
 }

@@ -1,37 +1,37 @@
-// Lógica pura: fórmula actual, progreso y selección por ronda.
+// Pure logic: current formula, progress and selection per round.
 export class FormulaManager {
-  constructor(formulas, eventos) {
+  constructor(formulas, events) {
     this.formulas = formulas;
-    this.eventos = eventos;
-    this.actual = null;
+    this.events = events;
+    this.current = null;
   }
 
-  total(f) {
-    return Object.values(f.atomos).reduce((a, b) => a + b, 0);
+  size(f) {
+    return Object.values(f.atoms).reduce((a, b) => a + b, 0);
   }
 
-  nuevaRonda(ronda) {
-    // El tamaño máximo crece con la ronda: 2, 3, 4...
-    const minimo = Math.min(...this.formulas.map((f) => this.total(f)));
-    const maximo = Math.max(minimo, 1 + Math.ceil(ronda / 1.5));
-    let opciones = this.formulas.filter((f) => this.total(f) <= maximo && f !== this.actual);
-    if (!opciones.length) opciones = this.formulas;
-    this.actual = opciones[Math.floor(Math.random() * opciones.length)];
-    this.progreso = Object.fromEntries(Object.keys(this.actual.atomos).map((s) => [s, 0]));
-    return this.actual;
+  newRound(round) {
+    // The largest allowed size grows with the round: 2, 3, 4...
+    const smallest = Math.min(...this.formulas.map((f) => this.size(f)));
+    const largest = Math.max(smallest, 1 + Math.ceil(round / 1.5));
+    let options = this.formulas.filter((f) => this.size(f) <= largest && f !== this.current);
+    if (!options.length) options = this.formulas;
+    this.current = options[Math.floor(Math.random() * options.length)];
+    this.progress = Object.fromEntries(Object.keys(this.current.atoms).map((s) => [s, 0]));
+    return this.current;
   }
 
-  faltantes() {
-    return Object.keys(this.actual.atomos).filter((s) => this.progreso[s] < this.actual.atomos[s]);
+  missing() {
+    return Object.keys(this.current.atoms).filter((s) => this.progress[s] < this.current.atoms[s]);
   }
 
-  atrapar(simbolo) {
-    if (!this.faltantes().includes(simbolo)) {
-      this.eventos.emit('vidaPerdida');
+  catchAtom(symbol) {
+    if (!this.missing().includes(symbol)) {
+      this.events.emit('lifeLost');
       return;
     }
-    this.progreso[simbolo] += 1;
-    this.eventos.emit('atomoAtrapado', simbolo);
-    if (!this.faltantes().length) this.eventos.emit('formulaCompletada', this.actual, this.total(this.actual));
+    this.progress[symbol] += 1;
+    this.events.emit('atomCaught', symbol);
+    if (!this.missing().length) this.events.emit('formulaCompleted', this.current, this.size(this.current));
   }
 }

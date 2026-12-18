@@ -1,20 +1,20 @@
-const CLAVE = 'regaloMariana.v1';
+const KEY = 'regaloMariana.v1'; // renaming this would erase saved records
 
-export function leer() {
-  const base = { record: 0, vioComoJugar: false };
+export function load() {
+  const defaults = { record: 0, sawHowTo: false };
   try {
-    const datos = JSON.parse(localStorage.getItem(CLAVE)) ?? {};
+    const data = JSON.parse(localStorage.getItem(KEY)) ?? {};
     return {
-      record: Number.isFinite(datos.record) ? datos.record : base.record,
-      vioComoJugar: datos.vioComoJugar === true,
+      record: Number.isFinite(data.record) ? data.record : defaults.record,
+      sawHowTo: data.sawHowTo === true,
     };
   } catch {
-    return base; // modo privado o dato corrupto
+    return defaults; // private mode or corrupt data
   }
 }
 
-export function guardar(cambios) {
+export function save(changes) {
   try {
-    localStorage.setItem(CLAVE, JSON.stringify({ ...leer(), ...cambios }));
-  } catch { /* sin almacenamiento el juego sigue funcionando */ }
+    localStorage.setItem(KEY, JSON.stringify({ ...load(), ...changes }));
+  } catch { /* the game still works without storage */ }
 }

@@ -1,18 +1,18 @@
-// Ajustes del juego: cambiar la dificultad solo requiere editar este archivo.
-export const DEBUG = false;          // true: colisiones, FPS y ronda inicial
-export const RONDA_INICIAL = 1;      // solo se usa con DEBUG = true
+// Game settings: changing the difficulty only requires editing this file.
+export const DEBUG = false;          // true: hitboxes, FPS and start round
+export const START_ROUND = 1;        // only used when DEBUG = true
 
-export const ANCHO = 360;
-export const ALTO = 640;
+export const WIDTH = 360;
+export const HEIGHT = 640;
 
-export const VIDAS = 3;
-export const VELOCIDAD_CAIDA = 140;  // px/s en la ronda 1
-export const AUMENTO_POR_RONDA = 0.07;
-export const VELOCIDAD_MAXIMA = 360;
-export const INTERVALO_ATOMOS = 750; // ms entre átomos
-export const SENUELOS_BASE = 0.25;   // proporción de señuelos en la ronda 1
-export const SENUELOS_PASO = 0.04;
-export const SENUELOS_TOPE = 0.6;
-export const MAX_SENUELOS_SEGUIDOS = 3;
-export const PUNTOS_POR_ATOMO = 10;  // puntos de ronda = átomos de la fórmula × esto
-export const VELOCIDAD_JUGADOR = 1200;
+export const LIVES = 3;
+export const FALL_SPEED = 140;       // px/s in round 1
+export const SPEED_INCREASE = 0.07;  // per round
+export const MAX_SPEED = 360;
+export const SPAWN_INTERVAL = 750;   // ms between atoms
+export const DECOY_BASE = 0.25;      // share of decoys in round 1
+export const DECOY_STEP = 0.04;
+export const DECOY_CAP = 0.6;
+export const MAX_DECOY_STREAK = 3;
+export const POINTS_PER_ATOM = 10;   // round points = atoms in the formula × this
+export const PLAYER_SPEED = 1200;

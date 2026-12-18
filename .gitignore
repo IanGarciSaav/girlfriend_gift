@@ -1,7 +1,7 @@
 __pycache__/
 .venv/
-tests/capturas/
+tests/screenshots/
 
 CLAUDE.md
-PROYECTO.md
+PROJECT.md
 settings.json

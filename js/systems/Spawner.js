@@ -1,22 +1,22 @@
 import * as C from '../config.js';
 
-// Decide qué átomo cae y a qué velocidad.
+// Decides which atom falls and how fast.
 export class Spawner {
-  constructor(simbolos) {
-    this.simbolos = simbolos;
-    this.seguidos = 0; // señuelos consecutivos
+  constructor(symbols) {
+    this.symbols = symbols;
+    this.streak = 0; // consecutive decoys
   }
 
-  velocidad(ronda) {
-    return Math.min(C.VELOCIDAD_MAXIMA, C.VELOCIDAD_CAIDA * (1 + C.AUMENTO_POR_RONDA) ** (ronda - 1));
+  speed(round) {
+    return Math.min(C.MAX_SPEED, C.FALL_SPEED * (1 + C.SPEED_INCREASE) ** (round - 1));
   }
 
-  siguiente(ronda, faltantes) {
-    const senuelos = this.simbolos.filter((s) => !faltantes.includes(s));
-    const proporcion = Math.min(C.SENUELOS_TOPE, C.SENUELOS_BASE + C.SENUELOS_PASO * (ronda - 1));
-    const esSenuelo = senuelos.length > 0 && this.seguidos < C.MAX_SENUELOS_SEGUIDOS && Math.random() < proporcion;
-    this.seguidos = esSenuelo ? this.seguidos + 1 : 0;
-    const lista = esSenuelo ? senuelos : faltantes;
-    return lista[Math.floor(Math.random() * lista.length)];
+  next(round, missing) {
+    const decoys = this.symbols.filter((s) => !missing.includes(s));
+    const share = Math.min(C.DECOY_CAP, C.DECOY_BASE + C.DECOY_STEP * (round - 1));
+    const isDecoy = decoys.length > 0 && this.streak < C.MAX_DECOY_STREAK && Math.random() < share;
+    this.streak = isDecoy ? this.streak + 1 : 0;
+    const pool = isDecoy ? decoys : missing;
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 }
