@@ -62,7 +62,8 @@ export class GameScene extends Phaser.Scene {
 
   loseLife() {
     this.lives -= 1;
-    this.cameras.main.shake(150, 0.01);
+    // Phaser multiplies the shake by the zoom twice.
+    this.cameras.main.shake(150, 0.01 / C.SCALE ** 2);
     this.refresh();
     if (this.lives <= 0) this.events.emit('gameFinished', this.score);
   }

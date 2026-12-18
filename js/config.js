@@ -4,6 +4,7 @@ export const START_ROUND = 1;        // only used when DEBUG = true
 
 export const WIDTH = 360;
 export const HEIGHT = 640;
+export const SCALE = 3;             // canvas pixels per game unit; use 2 if a phone runs slow
 
 export const LIVES = 3;
 export const FALL_SPEED = 140;       // px/s in round 1

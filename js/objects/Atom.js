@@ -1,4 +1,4 @@
-import { HEIGHT } from '../config.js';
+import { HEIGHT, SCALE } from '../config.js';
 
 export class Atom extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, group, x, symbol, speed) {
@@ -6,7 +6,7 @@ export class Atom extends Phaser.Physics.Arcade.Sprite {
     this.symbol = symbol;
     scene.add.existing(this);
     group.add(this);
-    this.setScale(2).setVelocityY(speed);
+    this.setScale(1 / SCALE).setVelocityY(speed);
     this.body.setCircle(this.width / 2);
   }
 

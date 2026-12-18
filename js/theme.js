@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT } from './config.js';
+import { WIDTH, HEIGHT, SCALE } from './config.js';
 import { BACKGROUNDS } from './data/backgrounds.js';
 
 // Sweetie 16 palette (Lospec) and text styles shared by every screen.
@@ -11,7 +11,7 @@ export const toNumber = (hex) => Phaser.Display.Color.HexStringToColor(hex).colo
 
 export function addText(scene, x, y, content, size = 20, color = COLOR.white) {
   return scene.add.text(x, y, content, {
-    fontFamily: 'Pixelify, monospace', fontSize: `${size}px`, color,
+    fontFamily: 'Pixelify, monospace', fontSize: `${size}px`, color, resolution: SCALE,
     align: 'center', wordWrap: { width: 320 },
   }).setOrigin(0.5);
 }
@@ -32,8 +32,10 @@ export function pickBackground(scene) {
   scene.registry.set('background', Phaser.Utils.Array.GetRandom(BACKGROUNDS.filter((b) => b !== current)));
 }
 
+// Every scene calls this first: it also zooms the camera so positions stay in 360×640 units.
 // dim: extra darkness for screens full of text.
 export function addBackground(scene, dim = 0) {
+  scene.cameras.main.setZoom(SCALE).centerOn(WIDTH / 2, HEIGHT / 2);
   const { key, offsetX, veil } = scene.registry.get('background');
   scene.add.image(-offsetX * 2, HEIGHT, key).setOrigin(0, 1).setScale(2);
   scene.add.rectangle(0, 0, WIDTH, HEIGHT, toNumber(COLOR.night), veil + dim).setOrigin(0);

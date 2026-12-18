@@ -2,6 +2,9 @@ import { COLOR, toNumber, addText } from '../theme.js';
 import { ATOMS } from '../data/atoms.js';
 import { LIVES, WIDTH } from '../config.js';
 
+// Pixelify's H looks like a W, so formulas and symbols use the atoms' font.
+const plain = (text) => text.setFontFamily('monospace').setFontStyle('bold');
+
 // Target formula drawn as periodic table tiles that fill up as atoms are caught.
 export class Hud {
   constructor(scene) {
@@ -10,7 +13,7 @@ export class Hud {
     this.score = addText(scene, 12, 18, '', 20).setOrigin(0, 0.5);
     this.round = addText(scene, 180, 18, '', 16, COLOR.gray);
     this.hearts = Array.from({ length: LIVES }, (_, i) => scene.add.image(342 - i * 26, 18, 'life').setScale(2));
-    this.formula = addText(scene, 180, 48, '', 30, COLOR.amber);
+    this.formula = plain(addText(scene, 180, 48, '', 30, COLOR.amber));
     this.tiles = scene.add.container(0, 0);
   }
 
@@ -30,7 +33,7 @@ export class Hud {
       const height = (46 * caught) / needed;
       const fill = this.scene.add.rectangle(x, 113 - height / 2, 54, height, toNumber(ATOMS[s].color), 0.55);
       this.tiles.add([frame, fill,
-        addText(this.scene, x, 82, s, 20), addText(this.scene, x, 102, `${caught}/${needed}`, 14)]);
+        plain(addText(this.scene, x, 82, s, 20)), addText(this.scene, x, 102, `${caught}/${needed}`, 14)]);
     });
   }
 }

@@ -13,3 +13,8 @@ html, body, #game {
   overscroll-behavior: none;
   user-select: none;
 }
+
+/* Phaser sets "pixelated", which drops pixel rows on screens smaller than the canvas. */
+#game canvas {
+  image-rendering: auto !important;
+}

@@ -62,6 +62,7 @@ def screens(browser, url):
         assert overflow == [0, 0], f'scrollbars at {width}x{height}: {overflow}'
         c = p.locator('canvas').bounding_box()
         assert c['width'] <= width + 1 and c['height'] <= height + 1, c
+        assert p.evaluate("() => { const c = document.querySelector('canvas'); return [c.width, c.height]; }") == [1080, 1920]
         assert not errors, errors
         if width == 360:
             weight = p.evaluate("() => performance.getEntries().reduce((t, e) => t + (e.transferSize || 0), 0)")

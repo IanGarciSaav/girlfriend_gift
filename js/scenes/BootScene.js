@@ -1,6 +1,7 @@
 import { ATOMS } from '../data/atoms.js';
 import { FORMULAS } from '../data/formulas.js';
 import { BACKGROUNDS } from '../data/backgrounds.js';
+import { SCALE } from '../config.js';
 import { COLOR, pickBackground } from '../theme.js';
 
 export function validate(formulas, atoms) {
@@ -49,13 +50,15 @@ export class BootScene extends Phaser.Scene {
     });
 
     Object.entries(ATOMS).forEach(([s, { color, ink }]) => {
-      this.canvas(`atom-${s}`, 20, 20, (c) => {
-        c.fillStyle = color;
-        c.beginPath();
-        c.arc(10, 10, 9.5, 0, Math.PI * 2);
-        c.fill();
-        c.strokeStyle = COLOR.white; // keeps dark atoms visible on any city
-        c.stroke();
+      this.canvas(`atom-${s}`, 40 * SCALE, 40 * SCALE, (c) => {
+        c.scale(2 * SCALE, 2 * SCALE); // 20×20 grid: chunky ball, full-detail letter
+        // The white outline keeps dark atoms visible on any city.
+        [[10, COLOR.white], [9, color]].forEach(([r, fill]) => {
+          for (let y = 10 - r; y < 10 + r; y++) {
+            const half = Math.round(Math.sqrt(r * r - (y - 9.5) ** 2));
+            box(c, fill, 10 - half, y, half * 2, 1);
+          }
+        });
         c.fillStyle = ink;
         c.font = 'bold 11px monospace';
         c.textAlign = 'center';
