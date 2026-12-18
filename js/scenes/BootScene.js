@@ -1,4 +1,4 @@
-import { ATOMS } from '../data/atoms.js';
+import { ATOMS, MENU_ATOMS } from '../data/atoms.js';
 import { FORMULAS } from '../data/formulas.js';
 import { BACKGROUNDS } from '../data/backgrounds.js';
 import { SCALE } from '../config.js';
@@ -49,7 +49,7 @@ export class BootScene extends Phaser.Scene {
       box(c, COLOR.slate, 18, 28, 4, 4);
     });
 
-    Object.entries(ATOMS).forEach(([s, { color, ink }]) => {
+    Object.entries({ ...ATOMS, ...MENU_ATOMS }).forEach(([s, { color, ink }]) => {
       this.canvas(`atom-${s}`, 40 * SCALE, 40 * SCALE, (c) => {
         c.scale(2 * SCALE, 2 * SCALE); // 20×20 grid: chunky ball, full-detail letter
         // The white outline keeps dark atoms visible on any city.
