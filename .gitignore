@@ -1,3 +1,7 @@
 __pycache__/
 .venv/
 tests/capturas/
+
+CLAUDE.md
+PROYECTO.md
+settings.json
