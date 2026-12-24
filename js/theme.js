@@ -48,9 +48,11 @@ export function pickBackground(scene) {
 export function addBackground(scene, dim = 0) {
   scene.cameras.main.setZoom(SCALE).centerOn(WIDTH / 2, HEIGHT / 2);
   const { key, offsetX, veil } = scene.registry.get('background');
-  scene.add.image(-offsetX * 2, HEIGHT, key).setOrigin(0, 1).setScale(2);
+  // The city is 324 px tall: scale 2 covers 640 units; tall phones need 3 to reach the top.
+  const s = HEIGHT > 648 ? 3 : 2;
+  scene.add.image(-offsetX * s, HEIGHT, key).setOrigin(0, 1).setScale(s);
   scene.add.rectangle(0, 0, WIDTH, HEIGHT, toNumber(COLOR.night), veil + dim).setOrigin(0);
   // Rooftop ledge, so she does not float.
-  scene.add.rectangle(0, 600, WIDTH, HEIGHT - 600, toNumber(COLOR.slate)).setOrigin(0);
-  scene.add.rectangle(0, 600, WIDTH, 3, toNumber(COLOR.gray)).setOrigin(0);
+  scene.add.rectangle(0, HEIGHT - 40, WIDTH, 40, toNumber(COLOR.slate)).setOrigin(0);
+  scene.add.rectangle(0, HEIGHT - 40, WIDTH, 3, toNumber(COLOR.gray)).setOrigin(0);
 }

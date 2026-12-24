@@ -23,7 +23,7 @@ export class GameScene extends Phaser.Scene {
     this.spawner = new Spawner(Object.keys(ATOMS));
     this.manager.newRound(this.round);
 
-    this.player = new Player(this, 568);
+    this.player = new Player(this, C.HEIGHT - 72);
     this.atoms = this.physics.add.group();
     this.physics.add.overlap(this.player, this.atoms, (_, atom) => {
       const { symbol } = atom;
@@ -33,7 +33,7 @@ export class GameScene extends Phaser.Scene {
     this.hud = new Hud(this);
     addMuteButton(this, 330, 84);
     this.banner = addText(this, 180, 230, '', 30, COLOR.amber);
-    if (C.DEBUG) this.fps = addText(this, 320, 624, '', 14);
+    if (C.DEBUG) this.fps = addText(this, 320, C.HEIGHT - 16, '', 14);
 
     this.events.on('atomCaught', () => { playSfx(this, 'catch'); this.refresh(); });
     this.events.on('formulaCompleted', (f, size) => this.completeFormula(f, size));
@@ -78,7 +78,7 @@ export class GameScene extends Phaser.Scene {
   // Pauses when the tab is hidden or loses focus; a tap or a key resumes.
   createPause() {
     const veil = this.add.rectangle(0, 0, C.WIDTH, C.HEIGHT, toNumber(COLOR.night), 0.8).setOrigin(0);
-    const sign = addText(this, 180, 320, 'En pausa\ntoca para continuar', 28);
+    const sign = addText(this, 180, C.HEIGHT / 2, 'En pausa\ntoca para continuar', 28);
     const layer = this.add.container(0, 0, [veil, sign]).setDepth(10).setVisible(false);
     const setPaused = (paused) => {
       layer.setVisible(paused);

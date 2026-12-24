@@ -3,7 +3,9 @@ export const DEBUG = false;          // true: hitboxes, FPS and start round
 export const START_ROUND = 1;        // only used when DEBUG = true
 
 export const WIDTH = 360;
-export const HEIGHT = 640;
+// Tall phones get a taller game area so the canvas fills the screen; other screens keep 640.
+const screenRatio = typeof window === 'undefined' ? 16 / 9 : window.innerHeight / window.innerWidth;
+export const HEIGHT = Math.round(Math.min(840, Math.max(640, WIDTH * screenRatio)));
 export const SCALE = 3;             // canvas pixels per game unit; use 2 if a phone runs slow
 
 export const LIVES = 3;

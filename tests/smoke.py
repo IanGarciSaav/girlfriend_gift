@@ -49,9 +49,10 @@ def wait_scene(page, key, timeout=5000):
 
 
 def tap(page, x, y):
-    """Click at logical game coordinates (360×640)."""
+    """Click at game coordinates: 360 wide, height from 640 (short screens) to 840 (tall phones)."""
     c = page.locator('canvas').bounding_box()
-    page.mouse.click(c['x'] + x * c['width'] / 360, c['y'] + y * c['height'] / 640)
+    lh = 360 * c['height'] / c['width']
+    page.mouse.click(c['x'] + x * c['width'] / 360, c['y'] + y * c['height'] / lh)
 
 
 GAME = "window.__game.scene.getScene('Game')"
@@ -74,7 +75,10 @@ def screens(browser, url):
         assert overflow == [0, 0], f'scrollbars at {width}x{height}: {overflow}'
         c = p.locator('canvas').bounding_box()
         assert c['width'] <= width + 1 and c['height'] <= height + 1, c
-        assert p.evaluate("() => { const c = document.querySelector('canvas'); return [c.width, c.height]; }") == [1080, 1920]
+        lh = min(840, max(640, int(360 * height / width + 0.5)))
+        assert p.evaluate("() => { const c = document.querySelector('canvas'); return [c.width, c.height]; }") == [1080, lh * 3]
+        if 640 <= 360 * height / width <= 840:  # tall phone: the game fills the whole screen
+            assert abs(c['width'] - width) <= 1 and abs(c['height'] - height) <= 1, c
         assert not errors, errors
         if width == 360:
             weight = p.evaluate("() => performance.getEntries().reduce((t, e) => t + (e.transferSize || 0), 0)")
@@ -97,16 +101,18 @@ def updates(browser, url):
 def gameplay(browser, url):
     ctx, p, errors = open_page(browser, url, 390, 844, True, debug=True)
     wait_scene(p, 'Menu', 20000)  # the opening plays first
+    lh = p.evaluate("() => document.querySelector('canvas').height / 3")
+    assert lh == 779, lh  # 390x844: the game height follows the tall screen
     # The menu arrows change and save the movement sensitivity.
-    tap(p, 306, 492)
+    tap(p, 306, lh - 148)
     assert p.evaluate("window.__game.registry.get('sensitivity')") == 1.25
     assert p.evaluate("JSON.parse(localStorage.getItem('regaloMariana.v1')).sensitivity") == 1.25
-    tap(p, 54, 492)
+    tap(p, 54, lh - 148)
     assert p.evaluate("window.__game.registry.get('sensitivity')") == 1
-    tap(p, 180, 340)
+    tap(p, 180, lh - 300)
     wait_scene(p, 'HowTo')  # first time
     p.screenshot(path=SCREENSHOTS / 'how-to.png')
-    tap(p, 180, 560)
+    tap(p, 180, lh - 80)
     wait_scene(p, 'Game')
 
     assert p.evaluate("window.__game.registry.get('formulas').length") >= 10
@@ -156,7 +162,7 @@ def gameplay(browser, url):
     assert p.evaluate(f'{GAME}.atoms.getChildren()[0].y') == y
     assert p.evaluate(state)[1] == 3
     p.screenshot(path=SCREENSHOTS / 'pause.png')
-    tap(p, 180, 320)
+    tap(p, 180, lh - 320)
     p.wait_for_timeout(200)
     assert p.evaluate(f'{GAME}.atoms.getChildren()[0].y') > y
 
@@ -186,7 +192,7 @@ def gameplay(browser, url):
     p.screenshot(path=SCREENSHOTS / 'menu-with-record.png')
 
     # Ten games in a row with no errors and no piled-up listeners.
-    tap(p, 180, 340)
+    tap(p, 180, lh - 300)
     counts, cities = [], []
     for _ in range(10):
         wait_scene(p, 'Game')
@@ -195,7 +201,7 @@ def gameplay(browser, url):
         p.evaluate(f"() => {{ const g = {GAME}; for (let i = 0; i < 3; i++) g.events.emit('lifeLost'); }}")
         wait_scene(p, 'GameOver')
         p.wait_for_timeout(100)
-        tap(p, 180, 430)
+        tap(p, 180, lh - 210)
     assert counts[0] == counts[-1], counts
     assert all(a != b for a, b in zip(cities, cities[1:])), cities
     assert not errors, errors
