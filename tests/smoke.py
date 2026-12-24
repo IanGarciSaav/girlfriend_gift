@@ -1,4 +1,4 @@
-"""Smoke test: pipenv run python tests/smoke.py [screens|gameplay]"""
+"""Smoke test: pipenv run python tests/smoke.py [screens|gameplay|updates]"""
 import functools
 import http.server
 import pathlib
@@ -22,11 +22,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def open_page(browser, url, width, height, mobile, debug=False):
-    ctx = browser.new_context(viewport={'width': width, 'height': height}, has_touch=mobile, is_mobile=mobile)
+def open_page(browser, url, width, height, mobile, debug=False, sw=False):
+    # Service workers stay off so page routes (the DEBUG rewrite) reach every request.
+    ctx = browser.new_context(viewport={'width': width, 'height': height}, has_touch=mobile, is_mobile=mobile,
+                              service_workers='allow' if sw else 'block')
     page = ctx.new_page()
     errors = []
-    page.on('console', lambda m: m.type in ('error', 'warning') and 'GL Driver' not in m.text and errors.append(m.text))
+    page.on('console', lambda m: m.type in ('error', 'warning') and 'GL Driver' not in m.text
+                and 'Service Worker registration blocked by Playwright' not in m.text and errors.append(m.text))
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('requestfailed', lambda r: errors.append(r.url))
     page.on('response', lambda r: r.status >= 400 and errors.append(f'{r.status} {r.url}'))
@@ -73,6 +76,17 @@ def screens(browser, url):
             print(f'first load: {weight / 1024:.0f} KB')
             assert weight <= 2 * 1024 * 1024
         ctx.close()
+
+
+def updates(browser, url):
+    """The service worker takes control, so every load revalidates files with the server."""
+    ctx, p, errors = open_page(browser, url, 360, 640, True, sw=True)
+    p.wait_for_function("() => navigator.serviceWorker.ready.then((r) => !!r.active)", timeout=15000)
+    p.reload()
+    p.wait_for_selector('canvas')
+    p.wait_for_function('() => !!navigator.serviceWorker.controller', timeout=15000)
+    assert not errors, errors
+    ctx.close()
 
 
 def gameplay(browser, url):
@@ -176,8 +190,8 @@ def main():
     url = f'http://127.0.0.1:{server.server_port}{PREFIX}/'
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
-        for part in (sys.argv[1:] or ['screens', 'gameplay']):
-            {'screens': screens, 'gameplay': gameplay}[part](browser, url)
+        for part in (sys.argv[1:] or ['screens', 'gameplay', 'updates']):
+            {'screens': screens, 'gameplay': gameplay, 'updates': updates}[part](browser, url)
         browser.close()
     server.shutdown()
     print('OK')

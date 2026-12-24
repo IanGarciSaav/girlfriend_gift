@@ -11,5 +11,11 @@
   <main id="game"></main>
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script type="module" src="js/main.js"></script>
+  <script>
+    // Service worker: shows new deploys without a hard reload (see sw.js).
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+    }
+  </script>
 </body>
 </html>
