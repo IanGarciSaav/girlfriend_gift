@@ -16,6 +16,6 @@ export const DECOY_STEP = 0.04;
 export const DECOY_CAP = 0.6;
 export const MAX_DECOY_STREAK = 3;
 export const POINTS_PER_ATOM = 10;   // round points = atoms in the formula × this
-export const PLAYER_SPEED = 1200;
+export const PLAYER_SPEED = 1000;
 export const SENSITIVITY = 1;        // default movement multiplier; must be one of the steps
 export const SENSITIVITY_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2]; // menu choices, saved per device
