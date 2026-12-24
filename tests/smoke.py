@@ -97,6 +97,12 @@ def updates(browser, url):
 def gameplay(browser, url):
     ctx, p, errors = open_page(browser, url, 390, 844, True, debug=True)
     wait_scene(p, 'Menu', 20000)  # the opening plays first
+    # The menu arrows change and save the movement sensitivity.
+    tap(p, 306, 492)
+    assert p.evaluate("window.__game.registry.get('sensitivity')") == 1.25
+    assert p.evaluate("JSON.parse(localStorage.getItem('regaloMariana.v1')).sensitivity") == 1.25
+    tap(p, 54, 492)
+    assert p.evaluate("window.__game.registry.get('sensitivity')") == 1
     tap(p, 180, 340)
     wait_scene(p, 'HowTo')  # first time
     p.screenshot(path=SCREENSHOTS / 'how-to.png')

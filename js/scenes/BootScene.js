@@ -4,6 +4,7 @@ import { BACKGROUNDS } from '../data/backgrounds.js';
 import { SCALE } from '../config.js';
 import { COLOR, pickBackground } from '../theme.js';
 import { initAudio } from '../systems/Audio.js';
+import { load } from '../systems/Storage.js';
 
 export function validate(formulas, atoms) {
   return formulas.filter((f) => {
@@ -27,6 +28,7 @@ export class BootScene extends Phaser.Scene {
   async create() {
     pickBackground(this);
     initAudio(this);
+    this.registry.set('sensitivity', load().sensitivity);
     this.registry.set('formulas', validate(FORMULAS, ATOMS));
     this.createTextures();
     await document.fonts.load('20px Pixelify').catch(() => {});

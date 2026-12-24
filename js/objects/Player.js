@@ -1,4 +1,4 @@
-import { WIDTH, PLAYER_SPEED } from '../config.js';
+import { WIDTH, PLAYER_SPEED, SENSITIVITY } from '../config.js';
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, y) {
@@ -8,6 +8,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.setScale(2);
     this.body.setSize(18, 28).setOffset(7, 2); // drawn pixels only, no margins
     this.target = null;
+    this.sensitivity = scene.registry.get('sensitivity') ?? SENSITIVITY; // set in the menu
     this.keys = scene.input.keyboard.addKeys('LEFT,RIGHT,A,D');
     const follow = (p) => { this.target = p.worldX; };
     scene.input.on('pointerdown', follow);
@@ -19,7 +20,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const { LEFT, RIGHT, A, D } = this.keys;
     const direction = (RIGHT.isDown || D.isDown) - (LEFT.isDown || A.isDown);
     if (direction) this.target = null;
-    const step = (PLAYER_SPEED * dt) / 1000;
+    const step = (PLAYER_SPEED * this.sensitivity * dt) / 1000;
     const delta = direction
       ? direction * step * 0.35
       : Phaser.Math.Clamp((this.target ?? this.x) - this.x, -step, step);
