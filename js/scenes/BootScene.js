@@ -30,7 +30,7 @@ export class BootScene extends Phaser.Scene {
     this.registry.set('formulas', validate(FORMULAS, ATOMS));
     this.createTextures();
     await document.fonts.load('20px Pixelify').catch(() => {});
-    this.scene.start('Menu');
+    this.scene.start('Intro');
   }
 
   canvas(key, width, height, draw) {
