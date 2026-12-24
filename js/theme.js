@@ -1,5 +1,6 @@
 import { WIDTH, HEIGHT, SCALE } from './config.js';
 import { BACKGROUNDS } from './data/backgrounds.js';
+import { isMuted, toggleMute } from './systems/Audio.js';
 
 // Sweetie 16 palette (Lospec) and text styles shared by every screen.
 export const COLOR = {
@@ -23,6 +24,16 @@ export function addButton(scene, y, label, onPress, primary = true) {
     .setInteractive({ useHandCursor: true })
     .on('pointerup', onPress);
   addText(scene, 180, y, label, 24, primary ? COLOR.night : COLOR.white);
+  return box;
+}
+
+// 44×44 touch target with the speaker icon on top.
+export function addMuteButton(scene, x = 332, y = 28) {
+  const box = scene.add.rectangle(x, y, 44, 44, toNumber(COLOR.night), 0.55)
+    .setStrokeStyle(2, toNumber(COLOR.gray))
+    .setInteractive({ useHandCursor: true });
+  const icon = scene.add.image(x, y, isMuted() ? 'mute-off' : 'mute-on').setScale(2);
+  box.on('pointerup', () => icon.setTexture(toggleMute(scene) ? 'mute-off' : 'mute-on'));
   return box;
 }
 

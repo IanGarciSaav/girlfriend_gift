@@ -3,6 +3,7 @@ import { FORMULAS } from '../data/formulas.js';
 import { BACKGROUNDS } from '../data/backgrounds.js';
 import { SCALE } from '../config.js';
 import { COLOR, pickBackground } from '../theme.js';
+import { initAudio } from '../systems/Audio.js';
 
 export function validate(formulas, atoms) {
   return formulas.filter((f) => {
@@ -19,10 +20,13 @@ export class BootScene extends Phaser.Scene {
 
   preload() {
     BACKGROUNDS.forEach(({ key }) => this.load.image(key, `assets/sprites/backgrounds/${key}.png`));
+    this.load.audio('music', 'assets/audio/music.mp3');
+    ['catch', 'wrong', 'complete'].forEach((key) => this.load.audio(key, `assets/audio/${key}.mp3`));
   }
 
   async create() {
     pickBackground(this);
+    initAudio(this);
     this.registry.set('formulas', validate(FORMULAS, ATOMS));
     this.createTextures();
     await document.fonts.load('20px Pixelify').catch(() => {});
@@ -70,6 +74,24 @@ export class BootScene extends Phaser.Scene {
     this.canvas('life', 11, 10, (c) => {
       [[1, 0, 3], [7, 0, 3], [0, 1, 5], [6, 1, 5], [0, 2, 11], [0, 3, 11], [1, 4, 9],
         [2, 5, 7], [3, 6, 5], [4, 7, 3], [5, 8, 1]].forEach(([x, y, w]) => box(c, COLOR.red, x, y, w, 1));
+    });
+
+    const speaker = (c) => {
+      box(c, COLOR.white, 1, 6, 3, 4);
+      box(c, COLOR.white, 4, 4, 2, 8);
+      box(c, COLOR.white, 6, 2, 1, 12);
+    };
+    this.canvas('mute-on', 16, 16, (c) => {
+      speaker(c);
+      box(c, COLOR.amber, 9, 6, 1, 4);
+      box(c, COLOR.amber, 11, 4, 1, 8);
+    });
+    this.canvas('mute-off', 16, 16, (c) => {
+      speaker(c);
+      for (let i = 0; i < 5; i++) {
+        box(c, COLOR.red, 9 + i, 4 + i, 2, 2);
+        box(c, COLOR.red, 13 - i, 4 + i, 2, 2);
+      }
     });
   }
 }

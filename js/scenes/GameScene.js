@@ -1,11 +1,12 @@
 import * as C from '../config.js';
-import { COLOR, toNumber, addText, addBackground, pickBackground } from '../theme.js';
+import { COLOR, toNumber, addText, addBackground, pickBackground, addMuteButton } from '../theme.js';
 import { ATOMS } from '../data/atoms.js';
 import { Atom } from '../objects/Atom.js';
 import { Player } from '../objects/Player.js';
 import { Hud } from '../objects/Hud.js';
 import { FormulaManager } from '../systems/FormulaManager.js';
 import { Spawner } from '../systems/Spawner.js';
+import { playSfx } from '../systems/Audio.js';
 
 const EVENTS = ['atomCaught', 'formulaCompleted', 'lifeLost', 'gameFinished'];
 
@@ -30,12 +31,13 @@ export class GameScene extends Phaser.Scene {
       if (this.lives > 0) this.manager.catchAtom(symbol);
     });
     this.hud = new Hud(this);
+    addMuteButton(this, 330, 84);
     this.banner = addText(this, 180, 230, '', 30, COLOR.amber);
     if (C.DEBUG) this.fps = addText(this, 320, 624, '', 14);
 
-    this.events.on('atomCaught', () => this.refresh());
+    this.events.on('atomCaught', () => { playSfx(this, 'catch'); this.refresh(); });
     this.events.on('formulaCompleted', (f, size) => this.completeFormula(f, size));
-    this.events.on('lifeLost', () => this.loseLife());
+    this.events.on('lifeLost', () => { playSfx(this, 'wrong'); this.loseLife(); });
     this.events.on('gameFinished', (score) => this.scene.start('GameOver', { score }));
 
     this.spawnTimer = this.time.addEvent({ delay: C.SPAWN_INTERVAL, loop: true, callback: () => this.dropAtom() });
@@ -51,6 +53,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   completeFormula(formula, size) {
+    playSfx(this, 'complete');
     this.score += size * C.POINTS_PER_ATOM;
     this.atoms.clear(true, true); // atoms still falling must not cost a life
     this.banner.setText(`¡${formula.name}!`);

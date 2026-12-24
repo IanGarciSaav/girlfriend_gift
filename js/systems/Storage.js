@@ -1,12 +1,13 @@
 const KEY = 'regaloMariana.v1'; // renaming this would erase saved records
 
 export function load() {
-  const defaults = { record: 0, sawHowTo: false };
+  const defaults = { record: 0, sawHowTo: false, muted: false };
   try {
     const data = JSON.parse(localStorage.getItem(KEY)) ?? {};
     return {
       record: Number.isFinite(data.record) ? data.record : defaults.record,
       sawHowTo: data.sawHowTo === true,
+      muted: data.muted === true,
     };
   } catch {
     return defaults; // private mode or corrupt data
