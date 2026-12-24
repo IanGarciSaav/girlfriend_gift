@@ -71,6 +71,16 @@ export class BootScene extends Phaser.Scene {
       });
     });
 
+    // Pixel flowers for the opening: [petal, centre] colours from the palette.
+    [['#b13e53', '#ffcd75'], ['#d98fb8', '#ffcd75'], ['#f4f4f4', '#ffcd75'],
+      ['#ffcd75', '#ef7d57'], ['#ef7d57', '#ffcd75']].forEach(([petal, center], i) => {
+      this.canvas(`flower-${i}`, 16, 16, (c) => {
+        [[6, 1], [6, 11], [1, 6], [11, 6]].forEach(([x, y]) => box(c, petal, x, y, 4, 4)); // petals
+        [[3, 3], [10, 3], [3, 10], [10, 10]].forEach(([x, y]) => box(c, petal, x, y, 3, 3));
+        box(c, center, 5, 5, 6, 6);
+      });
+    });
+
     this.canvas('life', 11, 10, (c) => {
       [[1, 0, 3], [7, 0, 3], [0, 1, 5], [6, 1, 5], [0, 2, 11], [0, 3, 11], [1, 4, 9],
         [2, 5, 7], [3, 6, 5], [4, 7, 3], [5, 8, 1]].forEach(([x, y, w]) => box(c, COLOR.red, x, y, w, 1));

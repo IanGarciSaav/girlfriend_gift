@@ -61,9 +61,14 @@ def screens(browser, url):
     for width, height, mobile in [(360, 640, True), (390, 844, True), (768, 1024, True), (1920, 1080, False)]:
         ctx, p, errors = open_page(browser, url, width, height, mobile, debug=True)
         if width == 360:
-            p.wait_for_timeout(1800)  # first opening sentence, fully typed
+            # Opening scenes: wait for a full sentence, then for the flowers in bloom.
+            p.wait_for_function("() => { const s = window.__game.scene.getScene('Intro');"
+                                " return !!(s.full && s.text && s.text.text === s.full); }", timeout=20000)
             p.screenshot(path=SCREENSHOTS / 'intro.png')
-        wait_scene(p, 'Menu', 15000)  # the opening plays first
+            p.wait_for_function("() => !!window.__game.scene.getScene('Intro').flowers", timeout=20000)
+            p.wait_for_timeout(1900)
+            p.screenshot(path=SCREENSHOTS / 'intro-flowers.png')
+        wait_scene(p, 'Menu', 20000)  # the opening plays first
         p.screenshot(path=SCREENSHOTS / f'menu-{width}x{height}.png')
         overflow = p.evaluate('() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]')
         assert overflow == [0, 0], f'scrollbars at {width}x{height}: {overflow}'
@@ -91,7 +96,7 @@ def updates(browser, url):
 
 def gameplay(browser, url):
     ctx, p, errors = open_page(browser, url, 390, 844, True, debug=True)
-    wait_scene(p, 'Menu', 15000)  # the opening plays first
+    wait_scene(p, 'Menu', 20000)  # the opening plays first
     tap(p, 180, 340)
     wait_scene(p, 'HowTo')  # first time
     p.screenshot(path=SCREENSHOTS / 'how-to.png')
@@ -162,7 +167,7 @@ def gameplay(browser, url):
     p.screenshot(path=SCREENSHOTS / 'game-over.png')
 
     # The record survives a reload.
-    p.reload(); p.wait_for_selector('canvas'); wait_scene(p, 'Menu', 15000)
+    p.reload(); p.wait_for_selector('canvas'); wait_scene(p, 'Menu', 20000)
     assert p.evaluate("JSON.parse(localStorage.getItem('regaloMariana.v1')).record") == final_score > 0
     p.screenshot(path=SCREENSHOTS / 'menu-with-record.png')
 
