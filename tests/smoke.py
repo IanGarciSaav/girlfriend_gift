@@ -118,15 +118,23 @@ def gameplay(browser, url):
     p.keyboard.down('d'); p.wait_for_timeout(200); p.keyboard.up('d')
     x2 = p.evaluate(f'{GAME}.player.x')
     assert x1 < x0 and x2 > x1, (x0, x1, x2)
+    # Finger: follow the touch only while it is held, stop when released.
     c = p.locator('canvas').bounding_box()
-    p.touchscreen.tap(c['x'] + 50 * c['width'] / 360, c['y'] + c['height'] * 0.9)
+    game_y = c['y'] + c['height'] * 0.9
+    p.mouse.move(c['x'] + 180 * c['width'] / 360, game_y)
+    p.mouse.down()
+    p.mouse.move(c['x'] + 60 * c['width'] / 360, game_y)
+    p.wait_for_timeout(900)
+    held = p.evaluate(f'{GAME}.player.x')
+    assert abs(held - 60) < 8, held
+    p.mouse.up()
     p.wait_for_timeout(500)
-    assert abs(p.evaluate(f'{GAME}.player.x') - 50) < 6
-    p.wait_for_timeout(1500)
+    assert p.evaluate(f'{GAME}.player.x') == held, 'player keeps moving after release'
+    p.wait_for_timeout(1000)
     p.screenshot(path=SCREENSHOTS / 'gameplay.png')
 
     # Stop the spawning to test the rules deterministically.
-    p.evaluate(f'() => {{ const g = {GAME}; g.spawnTimer.paused = true; g.atoms.clear(true, true); g.lives = 3; g.refresh(); }}')
+    p.evaluate(f'() => {{ const g = {GAME}; g.spawnTimer.paused = true; g.atoms.clear(true, true); g.lives = 3; g.manager.newRound(g.round); g.refresh(); }}')
     state = f'(() => {{ const g = {GAME}; return [g.round, g.lives, g.score]; }})()'
     round_no, _, points = p.evaluate(state)
     p.evaluate(f'() => {{ const g = {GAME}; g.manager.catchAtom(g.manager.missing()[0]); }}')

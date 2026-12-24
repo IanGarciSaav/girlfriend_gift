@@ -11,8 +11,16 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.sensitivity = scene.registry.get('sensitivity') ?? SENSITIVITY; // set in the menu
     this.keys = scene.input.keyboard.addKeys('LEFT,RIGHT,A,D');
     const follow = (p) => { this.target = p.worldX; };
+    const drag = (p) => { if (p.isDown) follow(p); };
+    const stop = () => { this.target = null; }; // releasing the finger or mouse stops at once
     scene.input.on('pointerdown', follow);
-    scene.input.on('pointermove', (p) => { if (p.isDown) follow(p); });
+    scene.input.on('pointermove', drag);
+    scene.input.on('pointerup', stop);
+    scene.events.once('shutdown', () => {
+      scene.input.off('pointerdown', follow);
+      scene.input.off('pointermove', drag);
+      scene.input.off('pointerup', stop);
+    });
   }
 
   // Moves by position, not velocity, so it does not jitter on 30 or 120 Hz screens.
